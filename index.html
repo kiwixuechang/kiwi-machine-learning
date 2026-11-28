@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta property="og:title" content="Kiwi學長的機器學習圖解課｜教電腦認水果！">
+  <meta property="og:description" content="從 3 顆蘋果、3 根香蕉出發，動手理解機器學習。">
+  <meta property="og:image" content="https://kiwixuechang.github.io/kiwi-machine-learning/kiwi-ml-cover-1280x640.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <meta name="theme-color" content="#edf4ff">
+  <meta name="description" content="教電腦認水果，從一個小實驗理解機器學習。用圖解、金融與醫療案例，學會特徵、標籤、模型與三種學習方式。">
+  <title>電腦怎麼從例子學習？｜Kiwi學長的機器學習圖解課</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到課程內容</a>
+<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <symbol id="apple" viewBox="0 0 100 100"><path d="M51 27c-5-12 0-19 4-23" fill="none" stroke="#233c39" stroke-width="5" stroke-linecap="round"/><path d="M54 19c6-16 20-13 23-10-5 12-14 14-23 10" fill="#5a9c58"/><path d="M50 31C18 9 4 40 15 66c7 19 18 27 35 20 16 7 30-3 37-22C98 36 78 10 50 31Z" fill="#fb786e" stroke="#20374b" stroke-width="3"/><path d="M27 42c-5 6-5 12-3 17" fill="none" stroke="#ffd6c2" stroke-width="6" stroke-linecap="round"/></symbol>
+  <symbol id="banana" viewBox="0 0 100 100"><path d="M20 19C14 60 45 86 85 65 67 94 24 98 12 69 5 49 9 30 16 17Z" fill="#f9d45b" stroke="#20374b" stroke-width="3"/><path d="M24 45c6 28 30 40 52 28" fill="none" stroke="#dfaa39" stroke-width="3"/><path d="m16 17 1-9 8 3-5 9M84 65l6-5 3 5-6 4" fill="#57774e" stroke="#20374b" stroke-width="3"/></symbol>
+  <symbol id="robot" viewBox="0 0 260 280"><path d="m130 33 0-18" stroke="#20374b" stroke-width="6"/><circle cx="130" cy="12" r="9" fill="#ffb295" stroke="#20374b" stroke-width="3"/><rect x="38" y="47" width="184" height="131" rx="40" fill="#c1d9ff" stroke="#20374b" stroke-width="4"/><rect x="54" y="66" width="152" height="87" rx="28" fill="#f9fcff" stroke="#20374b" stroke-width="3"/><ellipse cx="98" cy="107" rx="8" ry="12" fill="#20374b"/><ellipse cx="163" cy="107" rx="8" ry="12" fill="#20374b"/><path d="M116 127q14 14 28 0" fill="none" stroke="#20374b" stroke-width="4" stroke-linecap="round"/><ellipse cx="77" cy="125" rx="12" ry="6" fill="#ffbcaa"/><ellipse cx="185" cy="125" rx="12" ry="6" fill="#ffbcaa"/><path d="M69 183q61-20 122 0l8 58H61Z" fill="#c0e69a" stroke="#20374b" stroke-width="4"/><rect x="102" y="190" width="56" height="30" rx="12" fill="#fbfcff" stroke="#20374b" stroke-width="3"/><circle cx="120" cy="205" r="4" fill="#5186dd"/><path d="m133 205 12 0M84 244l-6 22h34l1-22m63 0 6 22h-34l-1-22" fill="#c1d9ff" stroke="#20374b" stroke-width="4" stroke-linejoin="round"/><path d="M58 185q-38 0-34-40M201 185q32 0 34-30" fill="none" stroke="#20374b" stroke-width="13" stroke-linecap="round"/><circle cx="24" cy="142" r="12" fill="#c1d9ff" stroke="#20374b" stroke-width="3"/><circle cx="235" cy="152" r="12" fill="#c1d9ff" stroke="#20374b" stroke-width="3"/></symbol>
+  <symbol id="bulb" viewBox="0 0 48 48"><path d="M16 31C1 16 15 3 24 5c15 0 22 14 8 26l-2 8H18Z" fill="#f9d45b" stroke="currentColor" stroke-width="2.5"/><path d="M19 44h10M24 37V23m-6-4 6 6 7-6" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+ </defs>
+</svg>
+<header class="topbar">
+ <a href="#" class="brand"><span class="brand-mark" aria-hidden="true">K</span><span>Kiwi學長<span class="brand-sub">機器學習圖解課</span></span></a>
+ <div class="top-right"><span class="chapter-label">第一篇 · 認識機器學習</span><a class="top-quiz" href="#practice">課後練習</a></div>
+ <div class="reading-progress" role="progressbar" aria-label="頁面閱讀進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+</header>
+<div class="page-layout">
+ <aside class="sidebar" aria-label="章節導覽">
+  <p class="eyebrow">本章學習路線</p>
+  <nav><a class="active" href="#start">從一個問題開始</a><a href="#family">認識 AI 大家族</a><a href="#ingredients">模型的三個關鍵字</a><a href="#lab">動手教電腦一次</a><a href="#ways">三種學習方式</a><a href="#practice">換你試試看</a></nav>
+  <div class="side-note"><svg viewBox="0 0 48 48"><use href="#bulb"/></svg><p>不用先會寫程式。<br>帶著好奇心就能開始。</p></div>
+  <span class="side-foot">CHAPTER 01 / 15</span>
+ </aside>
+ <main id="main">
+  <figure class="course-cover"><img src="kiwi-ml-cover-1280x640.png" width="1280" height="640" alt="Kiwi學長的機器學習圖解課：教電腦認水果！Kiwi學長陪你用 3 顆蘋果與 3 根香蕉，從例子出發理解機器學習。" fetchpriority="high" decoding="async"></figure>
+  <section class="hero" id="start" aria-labelledby="hero-title">
+   <div class="hero-copy"><div class="pill"><span></span> 第 01 章 · 從零開始</div><h1 id="hero-title">電腦怎麼<br>從<span class="hand-underline">例子</span>學習？</h1><p class="hero-intro">你認得蘋果和香蕉，<br>但要怎麼教一台電腦也認得？</p><p class="hero-desc">先別急著背名詞。我們一起教一位小小實習生，<br class="desktop-break">從幾個例子開始，看看機器學習究竟在學什麼。</p><a href="#first-thought" class="button primary">一起開始探索 <span class="button-spark">✦</span></a><div class="hero-meta"><span>零基礎友善</span><span>圖解＋動手實驗</span><span>4 題自我檢查</span></div></div>
+   <figure class="hero-art"><svg viewBox="0 0 520 470" role="img" aria-labelledby="hero-art-title"><title id="hero-art-title">機器人實習生觀察帶有蘋果與香蕉答案的水果卡片</title><defs><pattern id="dots" width="23" height="23" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="#bfd1e8"/></pattern></defs><rect x="10" y="10" width="500" height="430" rx="100" fill="url(#dots)"/><ellipse cx="270" cy="418" rx="162" ry="20" fill="#cbdcf0"/><path d="M86 105q68-70 120-6M369 164q91 17 61 103" fill="none" stroke="#819bb8" stroke-width="2" stroke-dasharray="6 7"/><g transform="translate(12 63) rotate(-12 65 80)"><rect x="0" y="0" width="127" height="151" rx="19" fill="#fff" stroke="#20374b" stroke-width="2"/><use href="#apple" x="25" y="14" width="80" height="80"/><rect x="23" y="111" width="80" height="25" rx="12" fill="#ffe0d8"/><text x="63" y="129" text-anchor="middle" font-size="15" fill="#653a36">蘋果</text></g><g transform="translate(355 62) rotate(12 65 80)"><rect width="127" height="151" rx="19" fill="#fff" stroke="#20374b" stroke-width="2"/><use href="#banana" x="22" y="13" width="83" height="83"/><rect x="23" y="111" width="80" height="25" rx="12" fill="#fff0b4"/><text x="63" y="129" text-anchor="middle" font-size="15" fill="#594b24">香蕉</text></g><use href="#robot" x="130" y="144" width="265" height="285"/><path d="M169 41h156q17 0 17 17v39q0 17-17 17h-44l-21 21 1-21h-92q-17 0-17-17V58q0-17 17-17Z" fill="#fff" stroke="#20374b" stroke-width="2"/><text x="247" y="71" text-anchor="middle" font-size="17" font-weight="700" fill="#20374b">多看幾個例子，</text><text x="247" y="96" text-anchor="middle" font-size="17" font-weight="700" fill="#20374b">我也能找出規律！</text><g fill="#5d88cc"><path d="m80 302 6 15 15 6-15 6-6 15-6-15-15-6 15-6Z"/><path d="m432 346 4 10 10 4-10 4-4 10-4-10-10-4 10-4Z"/></g><circle cx="111" cy="385" r="8" fill="#f9d45b"/><circle cx="405" cy="33" r="6" fill="#fb9c80"/></svg><figcaption>今天的任務：教小機器人認水果</figcaption></figure>
+  </section>
+
+  <section class="lesson-section opening" id="first-thought">
+   <div class="section-kicker">先想一想</div><h2>教電腦，有兩種很不同的方法。</h2><p class="section-lead">想像你要做一台水果分類機。你可以親自寫規則，也可以給它一疊有答案的水果照片。</p>
+   <div class="comparison"><article class="rule-example"><span class="small-label">方法 A · 人先決定規則</span><h3>「長長的、黃色的，就算香蕉。」</h3><div class="code-note"><span>如果</span> 外形長長的 ＋ 顏色黃色<br><span>就把它</span> 分到香蕉那一箱</div><p>電腦照著人寫好的條件做。碰到綠香蕉時，可能就得回頭修改規則。</p></article><article class="learn-example"><span class="small-label">方法 B · 從例子找規律</span><h3>「這些是香蕉，那些是蘋果。」</h3><div class="fruit-row"><svg><use href="#banana"/></svg><svg><use href="#banana"/></svg><svg><use href="#apple"/></svg><svg><use href="#apple"/></svg><span>找規律</span></div><p>人提供例子與學習方法，讓電腦調整模型，再拿模型去判斷新的水果。</p></article></div>
+   <div class="takeaway"><svg viewBox="0 0 48 48"><use href="#bulb"/></svg><p><strong>機器學習的重點：讓模型從資料中找出可用的規律。</strong><br>它沒有像人一樣「懂」水果，而是在學習哪些線索能幫助它作出判斷。</p></div>
+  </section>
+
+  <section class="lesson-section" id="family">
+   <div class="section-kicker">先把名字放對位置</div><h2>AI、機器學習、深度學習，<br>原來是一家人。</h2><p class="section-lead">這三個名字不是三個並排的選項，而是大範圍裡，包含著小範圍。點一下圖中的名字，看看它們各自在做什麼。</p>
+   <div class="family-layout"><div class="family-map" aria-label="深度學習包含於機器學習，機器學習包含於人工智慧"><button class="family-choice selected" data-family="ai" aria-pressed="true">人工智慧 <span>AI</span></button><div class="ml-region"><button class="family-choice" data-family="ml" aria-pressed="false">機器學習 <span>Machine Learning</span></button><div class="dl-region"><button class="family-choice" data-family="dl" aria-pressed="false">深度學習 <span>Deep Learning</span></button><svg class="network-drawing" viewBox="0 0 210 80" role="img" aria-label="由多層節點連接而成的神經網路示意"><g stroke="#82b295" stroke-width="1.5"><path d="M30 15 100 15 180 40 100 65 30 15M30 40 100 15 180 40 100 40 30 40 100 65 180 40M30 65 100 15M30 15 100 40 30 65 100 65"/></g><g fill="#d8f0af" stroke="#244b3b" stroke-width="2"><circle cx="30" cy="15" r="7"/><circle cx="30" cy="40" r="7"/><circle cx="30" cy="65" r="7"/><circle cx="100" cy="15" r="7"/><circle cx="100" cy="40" r="7"/><circle cx="100" cy="65" r="7"/><circle cx="180" cy="40" r="9"/></g></svg></div></div></div><div class="family-explainer" aria-live="polite"><span class="outline-tag" id="family-tag">最大的範圍</span><h3 id="family-title">讓電腦執行需要智慧的任務</h3><p id="family-description">辨認影像、理解語言、安排路線，都可以是 AI 的任務。達成任務的方法，可能是人寫好的規則，也可能是從資料中學習。</p><div class="example-note" id="family-example">想像一把大傘：機器學習和深度學習，都在 AI 這把傘裡。</div></div></div>
+   <p class="margin-note">記住包含關係就好：深度學習屬於機器學習，機器學習屬於 AI。<strong>不是所有 AI 都使用深度學習。</strong></p>
+  </section>
+
+  <section class="lesson-section" id="ingredients">
+   <div class="section-kicker">認識模型的食材</div><h2>線索、答案，還有學出來的判斷方式。</h2><p class="section-lead">當我們說「把資料交給模型」，到底交了什麼？先看一個例子：銀行想知道，一位新申請人未來會不會違約。</p>
+   <div class="case-switch" role="tablist" aria-label="產業案例"><button id="finance-tab" role="tab" aria-selected="true" aria-controls="case-panel" data-case="finance">銀行貸款</button><button id="medical-tab" role="tab" aria-selected="false" aria-controls="case-panel" tabindex="-1" data-case="medical">疾病風險</button></div>
+   <div id="case-panel" class="case-panel" role="tabpanel" aria-labelledby="finance-tab" tabindex="0"><div class="case-heading"><span id="case-emoji" aria-hidden="true">▥</span><div><span class="small-label">這次想解決的問題</span><h3 id="case-title">這位申請人，未來會不會違約？</h3></div><span class="demo-tag">自編情境</span></div><div class="ingredient-grid"><article><span class="ingredient-icon blue">線索</span><h4>特徵 <small>Feature</small></h4><p id="case-features">收入、負債比、過去還款紀錄。</p><p class="secondary">作出預測前，模型能看到的輸入。</p></article><article><span class="ingredient-icon coral">答案</span><h4>標籤 <small>Label</small></h4><p id="case-label">歷史客戶後來「違約」或「未違約」。</p><p class="secondary">在這個監督式任務中，提供模型學習的已知結果。</p></article><article><span class="ingredient-icon green">判斷方式</span><h4>模型 <small>Model</small></h4><p id="case-model">從歷史線索與違約結果之間，學出的關聯。</p><p class="secondary">用這份學到的規律，預測新案例。</p></article></div><div class="case-bottom" id="case-bottom">換成新申請人時，模型先看到特徵，輸出違約預測；真正是否違約，要之後才知道。</div></div>
+   <div class="teacher-note"><span>Kiwi學長提醒</span><p>不要只看欄位的名字，要看<strong>你想預測什麼</strong>。同一個「年齡」欄位，在預測疾病時可以是特徵，在另一個預測年齡的任務裡卻會是目標值。</p></div>
+  </section>
+
+  <section class="lesson-section lab-section" id="lab">
+   <div class="section-kicker">你的第一個迷你實驗</div><h2>給它幾個例子，<br>再考它一個沒看過的。</h2><p class="section-lead">一起完成兩個步驟：先讓模型從有答案的水果範例學習，再設定一個沒有告訴模型答案的新水果，請模型猜猜看。</p>
+   <div class="lab">
+    <div class="lab-header"><span class="lab-title"><span class="lab-dot"></span> 水果辨認實驗室</span><button class="text-button" id="reset-lab">重新開始</button></div>
+    <div class="lab-content">
+     <div class="training-side">
+      <h3><span class="step-circle">1</span> 讓模型從 6 個水果範例學習</h3>
+      <p class="lab-intro">先給模型看一些<strong>已經知道答案的水果範例</strong>，讓它學習如何分辨蘋果和香蕉。</p>
+      <p>這次只提供兩項資料：水果的「長寬比」，以及正確的「水果名稱」。</p>
+      <div class="ratio-explanation"><h4>長寬比是什麼？</h4><p><strong>長寬比＝長度 ÷ 寬度。</strong><br>接近 1，表示長和寬差不多，外形比較圓；數字越大，表示外形越細長。</p></div>
+      <h4 class="examples-heading">我們準備了這 6 個範例</h4>
+      <div class="training-fruits">
+       <div class="fruit-group"><strong>3 顆蘋果</strong><div class="fruit-samples">
+        <figure><svg viewBox="0 0 100 100" role="img" aria-label="蘋果範例一，長寬比 1.0"><use href="#apple"/></svg><figcaption>1.0</figcaption></figure>
+        <figure><svg viewBox="0 0 100 100" role="img" aria-label="蘋果範例二，長寬比 1.1"><use href="#apple"/></svg><figcaption>1.1</figcaption></figure>
+        <figure><svg viewBox="0 0 100 100" role="img" aria-label="蘋果範例三，長寬比 1.2"><use href="#apple"/></svg><figcaption>1.2</figcaption></figure>
+       </div></div>
+       <div class="fruit-group"><strong>3 根香蕉</strong><div class="fruit-samples">
+        <figure><svg viewBox="0 0 100 100" role="img" aria-label="香蕉範例一，長寬比 2.8"><use href="#banana"/></svg><figcaption>2.8</figcaption></figure>
+        <figure><svg viewBox="0 0 100 100" role="img" aria-label="香蕉範例二，長寬比 3.2"><use href="#banana"/></svg><figcaption>3.2</figcaption></figure>
+        <figure><svg viewBox="0 0 100 100" role="img" aria-label="香蕉範例三，長寬比 3.6"><use href="#banana"/></svg><figcaption>3.6</figcaption></figure>
+       </div></div>
+      </div>
+      <p>每個數字代表一個水果範例的長寬比。畫面中的水果圖示只是幫助你理解，<strong>模型這次只使用長寬比，不使用顏色來判斷</strong>。</p>
+      <p>在這個簡化實驗裡，模型會分別算出蘋果和香蕉的平均長寬比，作為之後判斷新水果的依據。</p>
+      <button class="button primary" id="train-model">讓模型從這 6 個範例開始學習</button>
+      <div class="training-status" id="training-status" role="status">範例準備好了！按下上方按鈕，讓模型開始學習。</div>
+     </div>
+     <div class="prediction-side">
+      <h3><span class="step-circle">2</span> 讓模型猜猜看：這是蘋果，還是香蕉？</h3>
+      <p class="lab-intro">剛才，模型從 6 個水果範例中，學到蘋果的平均長寬比是 <strong>1.1</strong>，香蕉的平均長寬比是 <strong>3.2</strong>。</p>
+      <p>現在，換一個<strong>沒有告訴模型答案的新水果</strong>，看看模型能不能運用剛才學到的規律，猜出它是蘋果還是香蕉！</p>
+      <h4 class="examples-heading">你可以這樣操作</h4>
+      <ol class="lab-instructions"><li><strong>拖動下方的滑桿</strong>，設定新水果的長寬比。往左比較圓，往右比較細長。</li><li>觀察水果圖形，看看形狀如何隨著數字改變。</li><li>按下<strong>「請模型判斷」</strong>，看看模型的預測。</li></ol>
+      <label class="slider-label" for="fruit-ratio">新水果的長寬比 <output id="ratio-value" for="fruit-ratio">1.5</output></label>
+      <div class="fruit-preview"><svg viewBox="0 0 270 110" role="img" aria-label="長寬比隨滑桿改變的未知水果"><ellipse id="unknown-fruit" cx="135" cy="61" rx="38" ry="26" fill="#e6dbff" stroke="#5b4979" stroke-width="2.5"/><path d="M135 34q-3-16 9-23" fill="none" stroke="#5b4979" stroke-width="3" stroke-linecap="round"/><text x="135" y="70" text-anchor="middle" font-size="25" fill="#5b4979">?</text></svg></div>
+      <input type="range" id="fruit-ratio" min="1" max="4" value="1.5" step="0.1" aria-describedby="slider-help">
+      <div class="slider-ends" id="slider-help"><span>比較圓</span><span>比較細長</span></div>
+      <p class="prediction-rule">模型會比較：新水果的長寬比，<strong>比較接近蘋果的平均值，還是香蕉的平均值？</strong></p>
+      <button class="button dark" id="predict-fruit" disabled>請模型判斷</button>
+      <div class="prediction-result" id="prediction-result" role="status">請先完成第 1 步的訓練，模型才能開始猜水果。</div>
+      <p class="prediction-reminder">提醒：這個模型只根據長寬比來猜，<strong>模型的預測不一定就是真正的答案</strong>。</p>
+     </div>
+    </div>
+    <details class="lab-method"><summary>它剛才究竟怎麼「學」？</summary><p>這是一個刻意簡化的模型：先算出蘋果與香蕉各自的平均長寬比，分別是 1.1 與 3.2。預測時，看新數值比較接近哪一個平均值。中間的分界是 2.15；剛好落在分界時，兩邊距離相同，模型會回報無法區分。這不是機器學習的唯一做法，而是一個可直接觀察的入門示範。</p></details>
+   </div>
+   <div class="two-notes"><article><h3>訓練：從舊例子調整模型</h3><p>我們把有答案的歷史資料交給學習方法，建立模型。不同方法會用不同方式找規律，不一定都靠反覆修改錯誤。</p></article><article><h3>預測：把規律用在新例子</h3><p>這時先提供線索，讓模型輸出判斷。新例子的真正答案可以留著，等預測完成後，再用來檢查模型表現。</p></article></div>
+   <aside class="caution-note"><strong>學會這六筆，不代表認得所有水果。</strong><p>模型可能把長橢圓形的蘋果看成香蕉。資料太少、線索太少，都是限制。真實任務還需要用<strong>沒參與訓練的資料</strong>來評估，不能只看它答對幾個舊例子。</p></aside>
+   <details class="deep-dive"><summary>多懂一點：如果把答案偷偷放進線索裡？</summary><p>假設要在貸款申請當天預測未來是否違約，卻把「之後的催收紀錄」當成輸入，模型可能表現得非常準。問題是，真正使用時還沒有這份紀錄！這叫做<strong>資料洩漏</strong>：模型用到了作答當下不該知道的資訊。判斷特徵能不能用，要先問「預測的那一刻，拿得到它嗎？」</p></details>
+  </section>
+
+  <section class="lesson-section" id="ways">
+   <div class="section-kicker">不只一種學法</div><h2>有的看答案，有的找相似，<br>有的邊行動邊學。</h2><p class="section-lead">剛才認水果的實驗，有給模型正確名稱。但不是所有學習任務，都有一張現成的答案卡。</p>
+   <div class="learning-cards"><article class="learning-card supervised"><div class="learning-art"><svg viewBox="0 0 250 130" role="img" aria-label="有蘋果與香蕉名稱的範例卡"><rect x="24" y="8" width="88" height="108" rx="12" fill="#fff" stroke="#28425e" stroke-width="2"/><rect x="138" y="8" width="88" height="108" rx="12" fill="#fff" stroke="#28425e" stroke-width="2"/><use href="#apple" x="45" y="15" width="48" height="53"/><use href="#banana" x="159" y="15" width="48" height="53"/><text x="68" y="97" text-anchor="middle" fill="#28425e" font-size="17">蘋果</text><text x="182" y="97" text-anchor="middle" fill="#28425e" font-size="17">香蕉</text></svg></div><span class="small-label">有標籤的例子</span><h3>監督式學習</h3><p>像做附有答案的練習題。模型從線索與答案的配對中學習，之後預測新案例。</p><div class="industry-example">銀行用過去的違約結果，預測新申請人的風險。</div><strong class="card-memory">關鍵：用已知結果學預測</strong></article><article class="learning-card unsupervised"><div class="learning-art"><svg viewBox="0 0 250 130" role="img" aria-label="沒有名稱的資料點依相似性分成兩群"><ellipse cx="69" cy="65" rx="53" ry="51" fill="none" stroke="#668e65" stroke-width="2" stroke-dasharray="5 5"/><ellipse cx="185" cy="65" rx="50" ry="51" fill="none" stroke="#668e65" stroke-width="2" stroke-dasharray="5 5"/><g fill="#7fa6df" stroke="#28425e" stroke-width="2"><circle cx="56" cy="43" r="10"/><circle cx="83" cy="64" r="10"/><circle cx="51" cy="82" r="10"/></g><g fill="#f8cf61" stroke="#28425e" stroke-width="2"><path d="m178 32 14 24h-28Zm24 33 14 24h-28Zm-39 15 14 24h-28Z"/></g></svg></div><span class="small-label">沒有目標標籤</span><h3>非監督式學習</h3><p>像整理一箱沒分類的物品。沒有標準答案，先從資料裡找相似群組或其他結構。</p><div class="industry-example">醫院依症狀和檢驗資料，探索有哪些相似的病患群。</div><strong class="card-memory">關鍵：探索資料裡的結構</strong></article><article class="learning-card reinforcement"><div class="learning-art"><svg viewBox="0 0 250 130" role="img" aria-label="代理人行動後得到獎勵，再調整策略"><path d="M45 99h160V35H103v38h57" fill="none" stroke="#e0b881" stroke-width="9" stroke-linejoin="round"/><rect x="25" y="76" width="40" height="37" rx="12" fill="#c1d9ff" stroke="#28425e" stroke-width="2"/><circle cx="38" cy="91" r="3" fill="#28425e"/><circle cx="52" cy="91" r="3" fill="#28425e"/><path d="m163 50 6 14 15 2-11 10 3 15-13-7-13 7 3-15-11-10 15-2Z" fill="#f8cf61" stroke="#28425e" stroke-width="2"/><text x="202" y="24" fill="#6b4a2e" font-size="17">+獎勵</text></svg></div><span class="small-label">行動與回饋</span><h3>強化學習</h3><p>像在遊戲裡嘗試走法。代理人做出行動、收到獎勵回饋，學習讓長期累積獎勵更高的策略。</p><div class="industry-example">在投資模擬環境裡，根據買賣的結果回饋，調整策略。</div><strong class="card-memory">關鍵：行動影響後續與回饋</strong></article></div>
+   <div class="scenario-check"><div><span class="small-label">停一下，想一想</span><h3>只有顧客消費紀錄，想找出消費習慣相近的人。</h3><p>沒有預先定義的顧客類型答案。你會先想到哪種學習？</p></div><div class="scenario-options"><button data-scenario="supervised">監督式</button><button data-scenario="unsupervised">非監督式</button><button data-scenario="reinforcement">強化學習</button></div><p id="scenario-feedback" role="status">選一個答案，看看你的判斷線索。</p></div>
+   <p class="margin-note">這是三種常見的學習設定。深度學習談的是模型與方法，<strong>可以用在不同學習設定裡</strong>；不是第四種並列的學法。</p>
+  </section>
+
+  <section class="lesson-section practice-section" id="practice">
+   <div class="practice-intro"><div><div class="section-kicker">把理解帶走</div><h2>換你來判斷。</h2><p class="section-lead">不用趕，答錯也沒關係。找出題目裡的線索，比記住答案更有用。</p></div><div class="score-badge"><strong id="quiz-score">0 / 4</strong><span>已作答</span></div></div>
+   <div id="quiz-container"></div><div class="quiz-end" id="quiz-end" role="status" hidden></div><button class="text-button reset-quiz" id="reset-quiz">重新練習四題</button>
+  </section>
+  <section class="chapter-close"><span class="section-kicker">今天，你已經跨出第一步</span><h2>機器學習，從問對問題開始。</h2><div class="closing-points"><p><span>✓</span> 我給模型什麼線索？<strong>特徵</strong></p><p><span>✓</span> 我想讓它預測什麼？<strong>標籤／目標</strong></p><p><span>✓</span> 它從資料學到了什麼？<strong>模型中的規律</strong></p></div><p>下一章，我們再來看看：原始資料進模型前，為什麼需要先整理？</p><span class="next-preview">下一章預告 · 把原始資料變成模型能用的資料</span><a href="#start" class="text-link">回到本章開頭</a></section>
+  <footer><span>Kiwi學長的機器學習圖解課</span><p>第 01 章 · 本頁水果資料與產業案例均為教學示例。</p></footer>
+ </main>
+</div>
+</body>
+</html>
