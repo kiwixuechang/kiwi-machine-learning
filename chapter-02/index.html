@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf2ff">
+  <meta name="description" content="Kiwi學長機器學習圖解課第 02 章：用蘋果與香蕉練習資料清理、特徵編碼、縮放與資料切分。">
+  <meta property="og:title" content="水果大健檢｜Kiwi學長機器學習圖解課">
+  <meta property="og:description" content="資料整理好，電腦才不會學錯。用蘋果與香蕉找出缺漏、重複、異常與格式不一致。">
+  <meta property="og:image" content="https://kiwixuechang.github.io/kiwi-machine-learning/chapter-02/assets/kiwi-ml-ch02-cover-1280x640-v3.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <title>水果大健檢｜Kiwi學長機器學習圖解課</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+
+  <header class="topbar">
+    <a class="brand" href="#cover" aria-label="回到本頁頂端">
+      <span class="brand-mark" aria-hidden="true">K</span>
+      <span>Kiwi學長<span class="brand-sub">機器學習圖解課</span></span>
+    </a>
+    <div class="top-right">
+      <span class="chapter-label">第一篇・認識機器學習</span>
+      <a class="top-quiz" href="#quiz">課後練習</a>
+    </div>
+    <div class="reading-progress" role="progressbar" aria-label="頁面閱讀進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="本章學習路線">
+      <p class="sidebar-eyebrow">本章學習路線</p>
+      <nav>
+        <a class="active" href="#top">本章任務</a>
+        <a href="#recap">接回上一章</a>
+        <a href="#fruit-lab">整理水果資料</a>
+        <a href="#encode">換成電腦看得懂</a>
+        <a href="#split">分成三籃練習</a>
+        <a href="#leakage">別讓答案混進來</a>
+        <a href="#industries">金融與醫療案例</a>
+        <a href="#quiz">換你試試看</a>
+      </nav>
+      <div class="side-note"><span class="side-note-icon" aria-hidden="true">💡</span><p>先問清楚每筆資料代表什麼，<br>再決定怎麼整理。</p></div>
+      <span class="side-foot">CHAPTER 02 / 15</span>
+    </aside>
+
+    <main id="main">
+    <figure class="course-cover" id="cover">
+      <img src="assets/kiwi-ml-ch02-cover-1280x640-v3.png" width="1280" height="640" alt="Kiwi學長的機器學習圖解課：水果大健檢。Kiwi學長拿著放大鏡，檢查蘋果的缺漏、重複與顏色寫法，以及香蕉的異常值與重量單位。" fetchpriority="high" decoding="async">
+    </figure>
+    <section class="hero" id="top">
+      <div class="hero-copy">
+        <p class="chapter-pill"><span aria-hidden="true"></span>第 02 章・動手整理</p>
+        <h1>把水果資料<br>整理好！</h1>
+        <p class="hero-subtitle">從缺漏、重複與異常出發，輕鬆認識資料清理、特徵編碼與資料切分。</p>
+        <p class="hero-lead">有些資料少一格，有些重複登記，還有數字怪怪的。先整理好，小機器人才不會學錯。</p>
+        <a class="primary-button" href="#fruit-lab">一起開始整理 <span aria-hidden="true">✦</span></a>
+        <ul class="hero-features" aria-label="本章特色">
+          <li>✓ 零基礎友善</li>
+          <li>✓ 圖解＋動手整理</li>
+          <li>✓ 4 題自我檢查</li>
+        </ul>
+      </div>
+      <figure class="hero-art" role="img" aria-label="小機器人面對缺漏、重複和數字異常的蘋果香蕉資料卡，準備把資料整理好">
+        <div class="speech">資料整理好了，<br>我就能安心學！</div>
+        <figcaption>今天的任務：教小機器人整理水果資料</figcaption>
+      </figure>
+    </section>
+
+    <section class="section section-white" id="recap">
+      <div class="section-heading">
+        <p class="eyebrow">先接回第 1 章</p>
+        <h2>蘋果和香蕉，現在多了兩個線索</h2>
+        <p>上一章用「長寬比」認水果。這一章再加入重量與顏色，但資料一多，問題也跟著出現。</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card apple-card">
+          <span class="fruit-emoji" aria-hidden="true">🍎</span>
+          <h3>蘋果</h3>
+          <dl>
+            <div><dt>長寬比</dt><dd>約 1.0～1.2</dd></div>
+            <div><dt>重量</dt><dd>約 120～180 g</dd></div>
+            <div><dt>顏色</dt><dd>紅色</dd></div>
+          </dl>
+        </article>
+        <article class="feature-card banana-card">
+          <span class="fruit-emoji" aria-hidden="true">🍌</span>
+          <h3>香蕉</h3>
+          <dl>
+            <div><dt>長寬比</dt><dd>約 2.8～3.6</dd></div>
+            <div><dt>重量</dt><dd>約 100～160 g</dd></div>
+            <div><dt>顏色</dt><dd>黃色</dd></div>
+          </dl>
+        </article>
+        <aside class="thinking-card">
+          <span aria-hidden="true">💡</span>
+          <div>
+            <h3>先問一個重要問題</h3>
+            <p>如果有人把香蕉的長寬比輸入成 <strong>31</strong>，電腦會知道那是手滑嗎？</p>
+            <p class="answer-line">不會。它只會把 31 當成真的資料。</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section-blue" id="fruit-lab">
+      <div class="section-heading">
+        <p class="eyebrow">本章主互動</p>
+        <h2>水果資料整理三步驟</h2>
+        <p>照著引導走一遍：先找問題，再決定怎麼處理，最後比較整理前後。</p>
+      </div>
+
+      <ol class="stepper" aria-label="互動進度">
+        <li class="active" data-step-indicator="1"><span>1</span>找出問題</li>
+        <li data-step-indicator="2"><span>2</span>選處理方式</li>
+        <li data-step-indicator="3"><span>3</span>看看結果</li>
+      </ol>
+
+      <div class="lab-shell">
+        <section class="lab-step active" id="lab-step-1" aria-labelledby="step1-title">
+          <div class="lab-title-row">
+            <div>
+              <p class="step-label">STEP 1</p>
+              <h3 id="step1-title">哪幾筆資料需要先確認？</h3>
+              <p>點選你覺得可疑的資料列。不是每個「不一樣」都是錯誤喔。</p>
+            </div>
+            <div class="counter" aria-live="polite"><strong id="issue-count">0</strong> / 5 已找到</div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption>待整理的水果資料，共有五種問題</caption>
+              <thead><tr><th>編號</th><th>水果</th><th>長寬比</th><th>重量</th><th>顏色</th><th>判斷</th></tr></thead>
+              <tbody>
+                <tr><td>F01</td><td>🍎 蘋果</td><td>1.0</td><td>145 g</td><td>紅色</td><td><button class="inspect-button" type="button" data-issue="none">檢查</button></td></tr>
+                <tr class="issue-row"><td>F02</td><td>🍎 蘋果</td><td class="problem-cell">?</td><td>138 g</td><td>紅色</td><td><button class="inspect-button" type="button" data-issue="missing">檢查</button></td></tr>
+                <tr><td>F03</td><td>🍎 蘋果</td><td>1.1</td><td>0.12 kg</td><td>red</td><td><button class="inspect-button" type="button" data-issue="unit">檢查</button></td></tr>
+                <tr><td>F04</td><td>🍎 蘋果</td><td>1.1</td><td>120 g</td><td>紅</td><td><button class="inspect-button" type="button" data-issue="label">檢查</button></td></tr>
+                <tr class="issue-row"><td>F04</td><td>🍎 蘋果</td><td>1.1</td><td>120 g</td><td>紅</td><td><button class="inspect-button" type="button" data-issue="duplicate">檢查</button></td></tr>
+                <tr class="issue-row"><td>F06</td><td>🍌 香蕉</td><td class="problem-cell">31</td><td>126 g</td><td>黃色</td><td><button class="inspect-button" type="button" data-issue="outlier">檢查</button></td></tr>
+                <tr><td>F07</td><td>🍌 香蕉</td><td>3.2</td><td>132 g</td><td>黃色</td><td><button class="inspect-button" type="button" data-issue="none-2">檢查</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="lab-feedback neutral" id="inspect-feedback" aria-live="polite">提示：先看空白、完全相同、明顯超出範圍、寫法不一致與單位不一致。</p>
+          <div class="button-row end">
+            <button class="primary-button" id="to-step-2" type="button" disabled>下一步：決定怎麼處理</button>
+          </div>
+        </section>
+
+        <section class="lab-step" id="lab-step-2" aria-labelledby="step2-title" hidden>
+          <div class="lab-title-row">
+            <div>
+              <p class="step-label">STEP 2</p>
+              <h3 id="step2-title">每種問題，都有同一個答案嗎？</h3>
+              <p>請替五種問題選擇較合理的處理方式。答錯沒關係，提示會告訴你原因。</p>
+            </div>
+            <div class="counter" aria-live="polite"><strong id="handling-count">0</strong> / 5 已完成</div>
+          </div>
+          <div class="decision-list">
+            <article class="decision-card" data-decision="missing">
+              <div><span class="issue-tag">缺漏</span><h4>F02 的長寬比是「?」</h4></div>
+              <div class="choice-row">
+                <button type="button" data-choice="zero">直接填 0</button>
+                <button type="button" data-choice="investigate">先確認來源，再決定補值或排除</button>
+                <button type="button" data-choice="delete">全部缺漏列都刪掉</button>
+              </div>
+              <p class="decision-feedback" aria-live="polite"></p>
+            </article>
+            <article class="decision-card" data-decision="duplicate">
+              <div><span class="issue-tag">重複</span><h4>兩筆 F04 完全相同</h4></div>
+              <div class="choice-row">
+                <button type="button" data-choice="keep">全部保留</button>
+                <button type="button" data-choice="verify">確認是重複登記後，只留一筆</button>
+                <button type="button" data-choice="both">兩筆都刪除</button>
+              </div>
+              <p class="decision-feedback" aria-live="polite"></p>
+            </article>
+            <article class="decision-card" data-decision="outlier">
+              <div><span class="issue-tag">異常</span><h4>香蕉的長寬比是 31</h4></div>
+              <div class="choice-row">
+                <button type="button" data-choice="force">強制改成平均值</button>
+                <button type="button" data-choice="check">回查原始紀錄，確認是否為 3.1</button>
+                <button type="button" data-choice="trust">相信 31 一定正確</button>
+              </div>
+              <p class="decision-feedback" aria-live="polite"></p>
+            </article>
+            <article class="decision-card" data-decision="label">
+              <div><span class="issue-tag">寫法</span><h4>紅色、紅、red 指的是同一種顏色</h4></div>
+              <div class="choice-row">
+                <button type="button" data-choice="three">當成三種不同顏色</button>
+                <button type="button" data-choice="standardize">統一成同一個名稱</button>
+                <button type="button" data-choice="remove">刪掉顏色欄</button>
+              </div>
+              <p class="decision-feedback" aria-live="polite"></p>
+            </article>
+            <article class="decision-card" data-decision="unit">
+              <div><span class="issue-tag">單位</span><h4>120 g 和 0.12 kg 其實一樣重</h4></div>
+              <div class="choice-row">
+                <button type="button" data-choice="numbers">只留下數字 120 與 0.12</button>
+                <button type="button" data-choice="grams">統一換算成公克</button>
+                <button type="button" data-choice="ignore">不處理，電腦自然會懂</button>
+              </div>
+              <p class="decision-feedback" aria-live="polite"></p>
+            </article>
+          </div>
+          <div class="button-row between">
+            <button class="secondary-button" id="back-step-1" type="button">返回找問題</button>
+            <button class="primary-button" id="to-step-3" type="button" disabled>下一步：看看結果</button>
+          </div>
+        </section>
+
+        <section class="lab-step" id="lab-step-3" aria-labelledby="step3-title" hidden>
+          <div class="lab-title-row">
+            <div>
+              <p class="step-label">STEP 3</p>
+              <h3 id="step3-title">把處理決定套用到整批資料</h3>
+              <p>按下按鈕，看看小機器人真正拿到的資料會變成什麼樣子。</p>
+            </div>
+          </div>
+          <div class="before-after">
+            <article class="dataset-card before">
+              <span class="dataset-label">整理前</span>
+              <h4>線索互相打架</h4>
+              <ul>
+                <li><span>?</span> 缺少長寬比</li>
+                <li><span>×2</span> 同一筆重複登記</li>
+                <li><span>31</span> 可疑的大數字</li>
+                <li><span>red / 紅</span> 同義不同名</li>
+                <li><span>g / kg</span> 單位混用</li>
+              </ul>
+            </article>
+            <div class="transform-arrow" aria-hidden="true">→</div>
+            <article class="dataset-card after locked" id="clean-result">
+              <span class="dataset-label">整理後</span>
+              <h4>等待套用處理方式</h4>
+              <ul>
+                <li><span>—</span> 尚未整理</li>
+                <li><span>—</span> 尚未整理</li>
+                <li><span>—</span> 尚未整理</li>
+                <li><span>—</span> 尚未整理</li>
+                <li><span>—</span> 尚未整理</li>
+              </ul>
+            </article>
+          </div>
+          <div class="robot-message" id="robot-message" aria-live="polite">
+            <span class="mini-robot" aria-hidden="true">🤖</span>
+            <p>我還在等你把資料整理好。</p>
+          </div>
+          <div class="button-row center">
+            <button class="primary-button" id="clean-data" type="button">把這批資料整理好</button>
+            <button class="secondary-button" id="reset-lab" type="button">重新開始整理</button>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section section-white" id="encode">
+      <div class="section-heading">
+        <p class="eyebrow">整理之後，還差一步</p>
+        <h2>把人看得懂的線索，換成電腦好比較的樣子</h2>
+        <p>顏色要編碼，數字有時要縮放。這些專業動作，目的都只是讓比較更公平。</p>
+      </div>
+      <div class="concept-grid">
+        <article class="interactive-card">
+          <div class="card-heading">
+            <div><span class="number-badge">01</span><h3>顏色怎麼變成數字？</h3></div>
+            <div class="segmented" role="group" aria-label="顏色資料顯示方式">
+              <button class="active" type="button" data-encoding-view="words">原來寫法</button>
+              <button type="button" data-encoding-view="onehot">電腦寫法</button>
+            </div>
+          </div>
+          <div id="encoding-demo" class="encoding-demo" aria-live="polite"></div>
+          <p class="micro-note"><strong>One-hot encoding（獨熱編碼）</strong>：不是硬說紅色＝1、黃色＝2，而是各用一個開關表示有或沒有。</p>
+        </article>
+
+        <article class="interactive-card">
+          <div class="card-heading">
+            <div><span class="number-badge">02</span><h3>重量會不會蓋過長寬比？</h3></div>
+            <div class="segmented" role="group" aria-label="數字顯示方式">
+              <button class="active" type="button" data-scale-view="raw">原始數字</button>
+              <button type="button" data-scale-view="scaled">縮放之後</button>
+            </div>
+          </div>
+          <div class="scale-demo" id="scale-demo" aria-live="polite"></div>
+          <p class="micro-note"><strong>Feature scaling（特徵縮放）</strong>：距離型或靠梯度學習的方法常需要；決策樹通常沒那麼敏感。</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section section-green" id="split">
+      <div class="section-heading">
+        <p class="eyebrow">別讓考題偷跑進練習</p>
+        <h2>把水果分成三籃，各有不同工作</h2>
+        <p>訓練資料拿來學，驗證資料幫忙調整，測試資料留到最後一次檢查。</p>
+      </div>
+      <div class="split-shell">
+        <div class="fruit-pool" id="fruit-pool" aria-label="20 筆等待分組的水果資料"></div>
+        <div class="button-row center">
+          <button class="primary-button" id="split-data" type="button">把 20 筆水果分成三籃</button>
+          <button class="secondary-button" id="reset-split" type="button">恢復原狀</button>
+        </div>
+        <div class="basket-grid" id="basket-grid" aria-live="polite">
+          <article class="basket train"><span class="basket-icon" aria-hidden="true">🧺</span><h3>訓練籃</h3><strong>0</strong><p>拿來找規律</p><div class="basket-fruits"></div></article>
+          <article class="basket validate"><span class="basket-icon" aria-hidden="true">🧺</span><h3>驗證籃</h3><strong>0</strong><p>拿來挑設定</p><div class="basket-fruits"></div></article>
+          <article class="basket test"><span class="basket-icon" aria-hidden="true">🧺</span><h3>測試籃</h3><strong>0</strong><p>最後才打開</p><div class="basket-fruits"></div></article>
+        </div>
+        <div class="warning-card">
+          <span aria-hidden="true">⚠️</span>
+          <div><h3>如果一直看測試結果再回頭修改呢？</h3><p>測試資料就不再是「沒看過的新題目」，分數會變得過度樂觀。這叫做<strong>資料洩漏或評估偏誤</strong>。</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-white" id="leakage">
+      <div class="section-heading">
+        <p class="eyebrow">小心答案混進線索</p>
+        <h2>哪些資料適合當作辨認水果的線索？</h2>
+        <p>從 4 張卡片中，選出 3 個在判斷前就能取得，而且沒有偷帶答案的線索。</p>
+      </div>
+      <div class="leak-grid" id="leak-grid" role="group" aria-label="水果辨認線索，請選三項">
+        <button type="button" data-leak="safe" aria-pressed="false"><span aria-hidden="true">📏</span><strong>長寬比</strong><small>點一下選擇</small></button>
+        <button type="button" data-leak="safe" aria-pressed="false"><span aria-hidden="true">⚖️</span><strong>重量</strong><small>點一下選擇</small></button>
+        <button type="button" data-leak="safe" aria-pressed="false"><span aria-hidden="true">🎨</span><strong>顏色</strong><small>點一下選擇</small></button>
+        <button type="button" data-leak="leak" aria-pressed="false"><span aria-hidden="true">🏷️</span><strong>工作人員最後貼上的「蘋果／香蕉」標籤</strong><small>點一下選擇</small></button>
+      </div>
+      <div class="button-row center leak-actions">
+        <button class="primary-button" id="check-clues" type="button" disabled>確認我的選擇（0／3）</button>
+        <button class="secondary-button" id="reset-clues" type="button" hidden>重新選擇</button>
+      </div>
+      <p class="lab-feedback neutral" id="leak-feedback" aria-live="polite">先選 3 張卡片。判斷時想一想：小機器人預測新水果的那一刻，這項資料已經存在嗎？</p>
+    </section>
+
+    <section class="section section-blue" id="industries">
+      <div class="section-heading">
+        <p class="eyebrow">把概念帶到考試情境</p>
+        <h2>水果換成金融或醫療，判斷原則不變</h2>
+        <p>先看資料是在什麼時間取得、每一列代表什麼，再決定怎麼整理。</p>
+      </div>
+      <div class="industry-shell">
+        <div class="industry-tabs" role="tablist" aria-label="產業案例">
+          <button class="active" id="finance-tab" role="tab" aria-selected="true" aria-controls="finance-panel" type="button">🏦 金融情境</button>
+          <button id="medical-tab" role="tab" aria-selected="false" aria-controls="medical-panel" type="button">🏥 醫療情境</button>
+        </div>
+        <section class="industry-panel active" id="finance-panel" role="tabpanel" aria-labelledby="finance-tab">
+          <div class="scenario-title"><span aria-hidden="true">🏦</span><div><h3>預測貸款違約風險</h3><p>目標：在核貸當下，判斷未來是否可能違約。</p></div></div>
+          <div class="scenario-grid">
+            <article><span>缺漏</span><h4>申請人收入空白</h4><p>先查是未填、無固定收入，還是系統漏傳。不同原因不能一律填 0。</p></article>
+            <article><span>重複</span><h4>同筆交易被匯入兩次</h4><p>確認交易編號與時間後去重，避免讓某種行為被放大。</p></article>
+            <article class="danger"><span>洩漏</span><h4>違約後的催收次數</h4><p>核貸當下不可能知道未來的催收次數，不能拿來預測違約。</p></article>
+          </div>
+        </section>
+        <section class="industry-panel" id="medical-panel" role="tabpanel" aria-labelledby="medical-tab" hidden>
+          <div class="scenario-title"><span aria-hidden="true">🏥</span><div><h3>預測病人住院風險</h3><p>目標：在門診當下，判斷未來是否可能需要住院。</p></div></div>
+          <div class="scenario-grid">
+            <article><span>缺漏</span><h4>檢驗值沒有紀錄</h4><p>要分清楚是沒做檢查、儀器失敗，還是資料遺失，原因可能本身就有意義。</p></article>
+            <article><span>重複？</span><h4>同一病人不同日期就診</h4><p>不一定是重複。若每列代表一次就診，兩次日期就是兩筆合理事件。</p></article>
+            <article class="danger"><span>洩漏</span><h4>住院後才開立的藥物</h4><p>門診預測時還不知道住院後用藥，放進去就等於偷看答案。</p></article>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="section section-white" id="quiz">
+      <div class="section-heading">
+        <p class="eyebrow">章末挑戰</p>
+        <h2>金融 2 題＋醫療 2 題</h2>
+        <p>每題都有解析。答錯時先看原因，再選一次，直到四題都完成。</p>
+      </div>
+      <div class="quiz-header">
+        <div class="quiz-progress"><span id="quiz-progress-bar"></span></div>
+        <p><strong id="quiz-score">0</strong> / 4 題完成</p>
+      </div>
+      <div class="quiz-list" id="quiz-list"></div>
+      <div class="quiz-finish" id="quiz-finish" hidden>
+        <span aria-hidden="true">🎉</span>
+        <div><h3>四題都完成了！</h3><p>你已經掌握本章核心：先釐清資料的意思與時間，再選擇處理方法。</p></div>
+      </div>
+      <div class="button-row center"><button class="secondary-button" id="reset-quiz" type="button">重新挑戰 4 題</button></div>
+    </section>
+
+    <section class="section summary-section" id="summary">
+      <div class="summary-card">
+        <p class="eyebrow">第 02 章重點</p>
+        <h2>整理資料，不是看到怪東西就刪掉</h2>
+        <div class="summary-grid">
+          <article><span>1</span><h3>先弄懂每一列</h3><p>它代表一顆水果、一次交易，還是一次就診？</p></article>
+          <article><span>2</span><h3>先查原因再處理</h3><p>缺漏、重複與異常都可能有不同成因。</p></article>
+          <article><span>3</span><h3>統一寫法與尺度</h3><p>讓同一件事有一致名稱，讓數字能公平比較。</p></article>
+          <article><span>4</span><h3>保留真正的新題目</h3><p>測試資料最後才用，並防止答案偷跑進線索。</p></article>
+        </div>
+        <p class="mission-done">今天的任務完成：小機器人拿到乾淨、可用又不偷看答案的水果資料。</p>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <p><strong>Kiwi學長機器學習圖解課</strong>・第 02 章</p>
+      <p>下一章預告：用一條直線，預測一個數值。</p>
+      <a href="#cover">回到頁首 ↑</a>
+    </footer>
+    </main>
+  </div>
+</body>
+</html>
