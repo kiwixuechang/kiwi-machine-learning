@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eaf2ff">
+  <meta name="description" content="Kiwi學長機器學習圖解課第 03 章：延續蘋果、香蕉，親手調整直線、從重量預測售價，理解線性迴歸、斜率、截距與殘差。">
+  <meta property="og:title" content="用一條線，猜猜水果多少錢！｜Kiwi學長機器學習圖解課">
+  <meta property="og:description" content="水果卡變成圖上的點，親手找一條線，再挑戰新水果估價。附金融 2 題＋醫療 2 題互動練習。">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://kiwixuechang.github.io/kiwi-machine-learning/chapter-03/kiwi-ml-ch03-cover-1280x640-v2.png">
+  <meta property="og:image:width" content="1280">
+  <meta property="og:image:height" content="640">
+  <title>用一條線，猜猜水果多少錢！｜Kiwi學長機器學習圖解課・第 03 章</title>
+  <link rel="canonical" href="https://kiwixuechang.github.io/kiwi-machine-learning/chapter-03/">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要內容</a>
+  <header class="topbar">
+    <a class="brand" href="#cover" aria-label="Kiwi學長機器學習圖解課，回到頁首"><span class="brand-mark" aria-hidden="true">K</span><span>Kiwi學長<span class="brand-sub">機器學習圖解課</span></span></a>
+    <div class="top-right"><span class="chapter-label">第二篇・有標籤的資料：監督式學習</span><a class="top-quiz" href="#quiz">課後練習</a></div>
+    <div class="reading-progress" role="progressbar" aria-label="頁面閱讀進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+  </header>
+  <div class="page-layout">
+    <aside class="sidebar" aria-label="本章學習路線">
+      <p class="sidebar-eyebrow">本章學習路線</p>
+      <nav>
+        <a class="active" href="#top">本章任務</a><a href="#recap">接回上一章</a><a href="#fruit-lab">水果估價實驗</a><a href="#line-story">看懂這條線</a><a href="#residual">看懂猜錯多少</a><a href="#industries">金融與醫療案例</a><a href="#quiz">換你試試看</a><a href="#summary">本章重點</a>
+      </nav>
+      <div class="side-note"><span class="side-note-icon" aria-hidden="true">💡</span><p>這一次，重量是線索，<br>售價才是要預測的答案。</p></div>
+      <span class="side-foot">CHAPTER 03</span>
+    </aside>
+    <main id="main">
+      <figure class="course-cover" id="cover"><img src="kiwi-ml-ch03-cover-1280x640-v2.png" width="1280" height="640" alt="Kiwi學長的機器學習圖解課：用一條線，猜猜水果多少錢！從重量預測售價。Kiwi學長和小機器人在水果店示範估價。" fetchpriority="high" decoding="async"></figure>
+      <section class="hero" id="top">
+        <div class="hero-copy">
+          <p class="chapter-pill"><span aria-hidden="true"></span>第 03 章・從重量預測售價</p>
+          <h1>用一條線，<br>猜猜水果<br>多少錢！</h1>
+          <p class="hero-subtitle">水果整理好了，電腦能猜出價格嗎？</p>
+          <p class="hero-lead">延續蘋果和香蕉，把重量與售價放上圖，親手找出一條預測線，再看看小機器人猜得如何。</p>
+          <a class="primary-button" href="#fruit-lab">開始水果估價實驗 <span aria-hidden="true">↗</span></a>
+          <ul class="hero-features" aria-label="本章特色"><li>✓ 零基礎友善</li><li>✓ 圖解＋動手估價</li><li>✓ 4 題自我檢查</li></ul>
+        </div>
+        <figure class="hero-art"><img src="kiwi-ml-ch03-hero.png" width="1024" height="1024" alt="Kiwi學長與小機器人在水果店，將蘋果放上秤，觀察水果資料與預測線。" decoding="async"><figcaption>今天的任務：教小機器人替新水果估價</figcaption></figure>
+      </section>
+
+      <section class="section section-white" id="recap">
+        <div class="section-heading"><p class="eyebrow">接回第 02 章</p><h2>還是蘋果和香蕉，<br>這次換一個問題</h2><p>上一章把資料整理好。現在，水果店想知道：只看重量，能不能估計一顆水果的售價？</p></div>
+        <div class="task-grid" role="group" aria-label="點選任務，認識分類與迴歸">
+          <button class="task-card" type="button" data-task="classify" aria-pressed="false"><span class="task-art" aria-hidden="true">🍎 <span>或</span> 🍌</span><span class="task-label">回想前兩章</span><strong>這是蘋果，還是香蕉？</strong><span>點一下，看看模型要回答什麼</span></button>
+          <button class="task-card" type="button" data-task="regress" aria-pressed="false"><span class="task-art" aria-hidden="true">🍎 <span>→</span> $ ?</span><span class="task-label">這一章的新任務</span><strong>這顆蘋果，大約多少錢？</strong><span>點一下，看看答案有哪裡不同</span></button>
+        </div>
+        <div class="robot-message task-feedback-box" id="task-feedback-box" aria-live="polite"><span class="mini-robot" aria-hidden="true">🤖</span><p id="task-feedback">點選上方任務卡，先認識這一章的新問題。</p></div>
+        <div class="role-strip"><div><span>輸入特徵</span><strong>⚖️ 重量（g）</strong><p>預測當下已經知道的線索</p></div><span class="role-arrow" aria-hidden="true">→</span><div><span>預測目標</span><strong>🏷️ 售價（元／顆或根）</strong><p>模型這次要學習預測的數值</p></div></div>
+        <p class="teaching-note">情境設定：同一品種、同一等級、同一時期的水果。蘋果與香蕉分開學習。下方資料皆為自編教學範例；真實價格還受產地、季節與促銷等因素影響。</p>
+      </section>
+
+      <section class="section section-blue" id="fruit-lab">
+        <div class="section-heading"><p class="eyebrow">本章主互動</p><h2>一起開一間<br>會估價的水果店</h2><p>先看資料，再調整一條線，最後挑一顆沒參與訓練的新水果來試試看。</p></div>
+        <div class="fruit-switch" role="group" aria-label="選擇水果資料集"><button type="button" class="active" data-fruit="apple" aria-pressed="true">🍎 蘋果估價</button><button type="button" data-fruit="banana" aria-pressed="false">🍌 換香蕉試試</button></div>
+        <p class="switch-note" id="switch-note" aria-live="polite">先用蘋果走一遍；完成後再換香蕉。切換水果會重新開始這個實驗。</p>
+        <ol class="stepper" aria-label="水果估價實驗進度"><li class="active" data-step="1"><span>1</span><b id="step1-name">看蘋果資料</b></li><li data-step="2"><span>2</span>找一條線</li><li data-step="3"><span>3</span><b id="step3-name">預測新蘋果</b></li></ol>
+        <div class="lab-shell">
+          <section class="lab-step" id="lab-step-1" aria-labelledby="step1-title">
+            <div class="lab-title-row"><div><p class="step-label">STEP 1 / 看資料</p><h3 id="step1-title">這 6 顆蘋果（A01～A06），已經知道售價</h3><p id="step1-description">每張卡代表一顆蘋果。點選一張卡，看看它的重量與答案。</p></div><span class="counter">6 筆訓練資料</span></div>
+            <div id="fruit-cards" class="fruit-cards"></div>
+            <p class="lab-feedback neutral" id="card-feedback" aria-live="polite">重量是線索，實際售價是答案；兩者一起提供給模型學習。</p>
+            <div class="button-row end"><button class="primary-button" id="to-chart" type="button">把蘋果放到圖上 →</button></div>
+          </section>
+          <section class="lab-step" id="lab-step-2" aria-labelledby="step2-title" hidden>
+            <div class="lab-title-row"><div><p class="step-label">STEP 2 / 找規律</p><h3 id="step2-title">先自己調一條線，再讓模型學</h3><p id="step2-description">每個點是一顆蘋果。讓橘線靠近整批資料，不必穿過每個點。</p></div></div>
+            <div class="chart-control-grid">
+              <figure class="chart-box"><figcaption class="axis-caption">縱軸：售價（元）</figcaption><div id="training-chart"></div><p class="x-caption">橫軸：重量（g）</p><div class="chart-legend"><span><i class="dot train-dot"></i><span id="training-legend">已知售價的蘋果（A01～A06）</span></span><span><i class="line-key"></i>目前的預測線</span></div><p class="point-feedback" id="point-feedback" aria-live="polite">點圖上的蘋果資料點，也能查看它的紀錄。</p></figure>
+              <div class="line-controls">
+                <span class="small-pill">先操作，再認識名詞</span>
+                <div class="slider-field"><label for="slope">調整傾斜程度 <span>斜率</span></label><div class="slider-value"><output id="slope-value" for="slope">0.040</output><span>元／g</span></div><input id="slope" type="range" min="0" max="0.16" step="0.001" value="0.04"><p>重量每增加 1 g，預測售價增加多少元。</p></div>
+                <div class="slider-field"><label for="intercept">整條線上下移動 <span>截距</span></label><div class="slider-value"><output id="intercept-value" for="intercept">8</output><span>元</span></div><input id="intercept" type="range" min="0" max="10" step="0.1" value="8"><p>調整公式中的基準金額，整條線跟著移動。</p></div>
+                <div class="live-formula" id="live-formula" aria-live="polite"></div>
+                <button class="primary-button fit-button" id="fit-line" type="button">讓模型找一條預測線</button>
+                <details class="math-detail"><summary>想多了解：模型怎麼找到這條線？</summary><p id="least-squares-description">這個實驗使用<strong>最小平方法</strong>：把每顆蘋果「實際售價－預測售價」的差距平方，再加總，找出讓總和最小的斜率與截距。</p><p>平方可避免正負差距互相抵銷。這是本實驗使用的方法，不代表所有模型都用同一種方法學習。</p><p class="error-metric" id="error-metric"></p></details>
+              </div>
+            </div>
+            <p class="lab-feedback neutral" id="fit-feedback" aria-live="polite">先動動滑桿，看看線怎麼改變；準備好後，按「讓模型找一條預測線」。</p>
+            <div class="button-row between"><button class="secondary-button" id="back-cards" type="button">← 回看蘋果卡</button><button class="primary-button" id="to-predict" type="button" disabled>下一步：預測新蘋果 →</button></div>
+          </section>
+          <section class="lab-step" id="lab-step-3" aria-labelledby="step3-title" hidden>
+            <div class="lab-title-row"><div><p class="step-label">STEP 3 / 預測與揭曉</p><h3 id="step3-title">換一顆新蘋果（A07），猜猜它的售價</h3><p id="step3-description">新蘋果（A07）沒有參與訓練。先只給模型重量，預測後才能揭曉實際售價。</p></div></div>
+            <div class="chart-control-grid">
+              <figure class="chart-box"><figcaption class="axis-caption">縱軸：售價（元）</figcaption><div id="prediction-chart"></div><p class="x-caption">橫軸：重量（g）</p><div class="chart-legend"><span><i class="dot train-dot"></i><span id="prediction-training-legend">訓練資料（A01～A06）</span></span><span><i class="dot prediction-dot"></i><span id="prediction-new-legend">預測新蘋果（A07）</span></span><span><i class="dot actual-dot"></i><span id="prediction-actual-legend">A07 揭曉後的實際售價</span></span></div></figure>
+              <div class="prediction-controls"><span class="new-fruit-emoji" id="new-fruit-emoji" aria-hidden="true">🍎</span><div class="slider-field"><label id="weight-label" for="new-weight">新蘋果（A07）的重量</label><div class="slider-value"><output id="weight-value" for="new-weight">150</output><span>g</span></div><input id="new-weight" type="range" min="120" max="180" step="5" value="150"><div class="range-endpoints"><span id="weight-min">120 g</span><span id="weight-max">180 g</span></div></div>
+                <p class="micro-copy" id="weight-description">可在訓練資料的重量範圍內選擇；相同重量，也可能是另一顆售價不同的蘋果。</p>
+                <div class="prediction-actions"><button class="primary-button" id="predict" type="button">請模型估價</button><button class="secondary-button" id="reveal" type="button" disabled>揭曉實際售價</button></div>
+              </div>
+            </div>
+            <div class="result-grid" aria-live="polite"><article><span>模型預測</span><strong id="predicted-price">—</strong><p id="substitution">先設定重量，再請模型估價。</p></article><article><span>實際售價</span><strong id="actual-price">尚未揭曉</strong><p id="actual-note">按「揭曉實際售價」後才顯示。</p></article><article class="residual-result"><span>殘差＝實際－預測</span><strong id="residual-value">—</strong><p id="residual-note">揭曉後，比較模型高估或低估多少。</p></article></div>
+            <p class="lab-feedback neutral" id="prediction-feedback" aria-live="polite">小機器人只會看到新蘋果（A07）的重量，還不知道實際售價。</p>
+            <div class="button-row between"><button class="secondary-button" id="back-line" type="button">← 回去看預測線</button><button class="secondary-button" id="reset-lab" type="button">重新開始這個實驗</button></div>
+          </section>
+        </div>
+        <noscript><p class="lab-feedback bad">此實驗需要啟用 JavaScript。你仍可閱讀下方圖解；章末題目的答案亦放在文末的展開區。</p></noscript>
+      </section>
+
+      <section class="section section-white" id="line-story">
+        <div class="section-heading"><p class="eyebrow">把剛才的操作說清楚</p><h2>一條直線，<br>其實就是一個估價規則</h2><p>用特徵預測一個數值，叫做迴歸。用直線關係來描述，就是線性迴歸最簡單的起點。</p></div>
+        <div class="formula-story"><p>預測售價（元）</p><div class="formula-pieces"><span class="formula-term intercept-term"><strong>5</strong><small>截距・基準金額</small></span><b aria-hidden="true">＋</b><span class="formula-term slope-term"><strong>0.1</strong><small>斜率・每公克增加的元數</small></span><b aria-hidden="true">×</b><span class="formula-term weight-term"><strong>重量</strong><small>特徵・以 g 為單位</small></span></div><p class="formula-example">例如 150 g 的蘋果：5＋0.1 × 150＝<strong>20 元</strong>。</p></div>
+        <div class="concept-grid"><article class="interactive-card"><span class="number-badge">01</span><h3>斜率：多重一點，估價變多少？</h3><p>這條線的斜率是 0.1 元／g。重量增加 10 g，預測售價就增加 1 元。</p><div class="mini-equation">150 g → 20 元<br><span>＋10 g</span> <span>＋1 元</span><br>160 g → 21 元</div><p class="micro-note">它描述這組資料中的關係，不表示重量是影響價格的唯一原因。</p></article><article class="interactive-card"><span class="number-badge">02</span><h3>截距：整條線的基準位置</h3><p>重量不變，截距增加 1 元，所有重量對應的預測售價都會增加 1 元。</p><div class="mini-equation">5＋0.1 × 150＝20 元<br><span>截距改成 6</span><br>6＋0.1 × 150＝21 元</div><p class="micro-note">公式中的零重量基準，不代表真的有一顆零公克、售價 5 元的蘋果。超出觀察範圍時，不能隨意推論。</p></article></div>
+        <details class="math-detail formal-formula"><summary>對照正式寫法：ŷ＝b＋wx</summary><p><strong>ŷ</strong> 是預測值；<strong>b</strong> 是截距；<strong>w</strong> 是斜率；<strong>x</strong> 是輸入特徵。本章 x 是重量，ŷ 是預測售價。</p><p>本章只使用一項特徵。多特徵的迴歸可以有多個係數，不一定只畫成一條二維圖上的直線。</p></details>
+      </section>
+
+      <section class="section section-green" id="residual">
+        <div class="section-heading"><p class="eyebrow">預測，不等於揭曉答案</p><h2>猜錯多少，<br>要看「實際－預測」</h2><p>這個有正負號的差距，叫做殘差。圖上是實際資料點到預測線的垂直差距。</p></div>
+        <div class="residual-cases" role="group" aria-label="切換殘差示範"><button type="button" class="active" data-residual="under" aria-pressed="true">低估了</button><button type="button" data-residual="over" aria-pressed="false">高估了</button><button type="button" data-residual="exact" aria-pressed="false">剛好猜中</button></div>
+        <div class="residual-demo"><div id="residual-diagram" class="residual-diagram" aria-label="殘差圖解"></div><div aria-live="polite"><span class="small-pill">同樣預測 20 元，看看實際售價</span><h3 id="residual-demo-formula">23－20＝＋3 元</h3><p id="residual-demo-explain">實際售價比預測高 3 元，所以模型低估；殘差是正數。</p><p class="teaching-note">殘差越接近 0，這一筆就猜得越接近。正負表示方向，不代表正數就是好、負數就是壞。</p></div></div>
+        <div class="thinking-card"><span aria-hidden="true">💡</span><div><h3>同樣重，為什麼不一定同樣價？</h3><p>模型只看重量，沒有看到每一個影響價格的因素。資料本來也可能有波動，所以一條好的預測線，不需要穿過所有資料點。</p></div></div>
+      </section>
+
+      <section class="section section-blue" id="industries">
+        <div class="section-heading"><p class="eyebrow">把水果店的經驗帶出去</p><h2>水果換成金融或醫療，<br>仍然是在預測一個數值</h2><p>先找出輸入線索與預測目標，再分清楚模型估計和實際結果。</p></div>
+        <div class="industry-shell"><div class="industry-tabs" role="tablist" aria-label="產業案例"><button class="active" id="finance-tab" role="tab" aria-selected="true" aria-controls="finance-panel" type="button">🏦 金融情境</button><button id="medical-tab" role="tab" aria-selected="false" aria-controls="medical-panel" tabindex="-1" type="button">🏥 醫療情境</button></div>
+          <section class="industry-panel" id="finance-panel" role="tabpanel" aria-labelledby="finance-tab"><div class="scenario-title"><span aria-hidden="true">🏦</span><div><h3>預測客戶下月消費金額</h3><p>不是問「會不會消費」，而是問「可能消費多少元」。</p></div></div><div class="scenario-grid"><article><span>輸入線索</span><h4>本月消費金額</h4><p>以預測當下已知的數值作為輸入，不把下月的實際消費偷放進來。</p></article><article><span>示範模型</span><h4>500＋0.2 × 本月消費</h4><p>本月消費 2,000 元，模型預測下月 900 元。係數來自自編示範，不是理財建議。</p></article><article><span>事後比較</span><h4>實際 1,000 元</h4><p>殘差＝1,000－900＝＋100 元。模型低估了 100 元。</p></article></div></section>
+          <section class="industry-panel" id="medical-panel" role="tabpanel" aria-labelledby="medical-tab" hidden><div class="scenario-title"><span aria-hidden="true">🏥</span><div><h3>預測病人的住院天數</h3><p>不是問「是否住院」，而是問「可能住院多久」。</p></div></div><div class="scenario-grid"><article><span>輸入線索</span><h4>入院時已知的資料</h4><p>例如入院時的年齡與檢驗數值。不能使用出院後才知道的資訊來預測。</p></article><article><span>模型估計</span><h4>預測住院 6 天</h4><p>6 天是模型估計，不是保證，也不表示一定要在第 6 天出院。</p></article><article><span>事後比較</span><h4>實際住院 8 天</h4><p>殘差＝8－6＝＋2 天。模型低估了 2 天。此處只示範概念，不作個人醫療判斷。</p></article></div></section>
+        </div>
+      </section>
+
+      <section class="section section-white" id="quiz">
+        <div class="section-heading"><p class="eyebrow">章末挑戰</p><h2>金融 2 題＋醫療 2 題</h2><p>每題都有解析。答錯時先看原因，再選一次，直到四題都完成。</p></div>
+        <div class="quiz-header"><div class="quiz-progress" role="progressbar" aria-label="練習完成進度" aria-valuemin="0" aria-valuemax="4" aria-valuenow="0"><span id="quiz-progress-bar"></span></div><p><strong id="quiz-score">0</strong> / 4 題完成</p></div><div class="quiz-list" id="quiz-list"></div>
+        <div class="quiz-finish" id="quiz-finish" hidden><span aria-hidden="true">🎉</span><div><h3>四題都完成了！</h3><p>你已經能辨認迴歸任務、代入預測公式，也能解釋殘差與預測的意義。</p></div></div><div class="button-row center"><button class="secondary-button" id="reset-quiz" type="button">重新挑戰 4 題</button></div>
+        <details class="math-detail answer-key"><summary>查看四題正解與重點</summary><ol><li>金融①：迴歸。預測目標是金額這個數值。</li><li>金融②：900 元。500＋0.2 × 2,000＝900。</li><li>醫療①：＋2 天。8－6＝＋2，模型低估。</li><li>醫療②：模型估計可能住院 6 天，實際結果仍可能不同。</li></ol></details>
+      </section>
+
+      <section class="section summary-section" id="summary"><div class="summary-card"><p class="eyebrow">第 03 章重點</p><h2>從重量找規律，<br>用直線估計一個數值</h2><div class="summary-grid"><article><span>1</span><h3>先確認要猜什麼</h3><p>水果名稱是類別；售價是數值，屬於迴歸任務。</p></article><article><span>2</span><h3>直線是一個規則</h3><p>斜率控制傾斜程度，截距控制基準位置。</p></article><article><span>3</span><h3>新水果先預測</h3><p>輸入重量得到估價，實際售價留待事後揭曉。</p></article><article><span>4</span><h3>實際減掉預測</h3><p>殘差正數是低估，負數是高估；0 是這一筆猜中。</p></article></div><p class="mission-done">今天的任務完成：小機器人學會從重量估價，你也能說出它猜錯多少。</p><div class="next-chapter"><span>下一站・第 04 章</span><h3>舊水果猜得準，新水果也準嗎？</h3><p>下一章再來檢查模型是不是真的學會，認識過擬合與正則化。</p></div></div></section>
+      <footer class="site-footer"><p><strong>Kiwi學長機器學習圖解課</strong>・第 03 章</p><a href="../chapter-02/">← 第 02 章：把水果資料整理好</a><p>下一章：模型怎麼學得更可靠？</p><a href="#cover">回到頁首 ↑</a></footer>
+    </main>
+  </div>
+</body>
+</html>
